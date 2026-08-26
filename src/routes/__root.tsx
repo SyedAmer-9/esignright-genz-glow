@@ -121,6 +121,17 @@ function RootShell({ children }: { children: ReactNode }) {
   `,
           }}
         />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KZ88P6MF1"></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-8KZ88P6MF1');
+            `,
+          }}
+        />
       </head>
       <body>
         {children}
