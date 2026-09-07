@@ -1142,6 +1142,7 @@ const tiers = [
     price: "₹699",
     per: "/mo",
     tagline: "For small teams starting to standardize.",
+    includesLabel: "Everything in Free +",
     features: ["Up to 3 users", "Unlimited documents", "5 templates", "Reminders", "Basic audit trail", "Cloud Drive Auto-Sync (Google Drive, OneDrive, Dropbox)", "Advanced Activity & Audit Logs", "Bulk Document Download"],
     cta: "Starter plan",
     href: SIGNUP_URL,
@@ -1153,6 +1154,7 @@ const tiers = [
     price: "₹1,499",
     per: "/mo",
     tagline: "Full audit trail, team management, API.",
+    includesLabel: "Everything in Starter +",
     features: [
       "Up to 5 users",
       "Sequential & parallel signing",
@@ -1174,6 +1176,7 @@ const tiers = [
     price: "Custom",
     per: "",
     tagline: "Self-hosted, SSO, custom retention.",
+    includesLabel: "Everything in Business +",
     features: [
       "Unlimited users",
       "Self-hosted deployment",
@@ -1234,7 +1237,10 @@ function Pricing() {
                   <span className="text-sm text-muted-foreground">{t.per}</span>
                 </div>
                 <p className="mt-2 text-sm text-foreground/70">{t.tagline}</p>
-                <ul className="mt-6 space-y-3 text-sm">
+                {t.includesLabel && (
+                  <p className="mt-6 text-xs font-bold text-signal">{t.includesLabel}</p>
+                )}
+                <ul className={`space-y-3 text-sm ${t.includesLabel ? "mt-2" : "mt-6"}`}>
                   {t.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" />
