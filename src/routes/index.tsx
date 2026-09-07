@@ -1158,7 +1158,7 @@ const tiers = [
       "Sequential & parallel signing",
       "Unlimited templates",
       "Team management",
-      "API + webhooks",
+      "API + Webhooks (Add-on)",
       "Priority support",
       "Cloud Drive Auto-Sync (Google Drive, OneDrive, Dropbox)",
       "Advanced Activity & Audit Logs",
