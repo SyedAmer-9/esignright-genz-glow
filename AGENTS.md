@@ -12,3 +12,4 @@
 - Shared site chrome (Nav, Footer, CTAs, URLs) lives in src/components/site/shared.tsx so landing and blog pages stay identical.
 - Blog content is static data in src/data/blog.ts; routes read it via getPost, no database.
 - When adding a blog post to src/data/blog.ts, also add its URL to public/sitemap.xml using the canonical www domain https://www.esignright.in (canonical/og:url use it too).
+- GA4 CTA events (signup_click, demo_click) come from one capture-phase document click listener (src/hooks/use-cta-tracking.ts, mounted in RootShell) matching hrefs to SIGNUP_URL/CALENDAR_URL; why: covers every CTA instance without per-button code.
