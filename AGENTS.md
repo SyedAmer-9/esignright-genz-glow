@@ -11,3 +11,4 @@
 
 - Shared site chrome (Nav, Footer, CTAs, URLs) lives in src/components/site/shared.tsx so landing and blog pages stay identical.
 - Blog content is static data in src/data/blog.ts; routes read it via getPost, no database.
+- When adding a blog post to src/data/blog.ts, also add its URL to public/sitemap.xml.
