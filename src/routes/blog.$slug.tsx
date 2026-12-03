@@ -4,6 +4,7 @@ import { formatPostDate, getPost, type BlogPost } from "@/data/blog";
 import { BlogCard } from "@/components/site/blog-card";
 import { BlogCta } from "@/components/site/blog-cta";
 import { Footer, Nav, TopBanner } from "@/components/site/shared";
+import { ArticleNotFound } from "@/components/site/article-not-found";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
@@ -48,8 +49,8 @@ export const Route = createFileRoute("/blog/$slug")({
     };
   },
   component: BlogPostPage,
-  notFoundComponent: ArticleNotFound,
-  errorComponent: ArticleNotFound,
+  notFoundComponent: () => <ArticleNotFound />,
+  errorComponent: () => <ArticleNotFound />,
 });
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -60,20 +61,6 @@ function Shell({ children }: { children: React.ReactNode }) {
       <main>{children}</main>
       <Footer />
     </div>
-  );
-}
-
-function ArticleNotFound() {
-  return (
-    <Shell>
-      <div className="mx-auto max-w-3xl px-6 py-32 text-center">
-        <h1 className="text-3xl font-semibold md:text-4xl">Article not found</h1>
-        <p className="mt-4 text-foreground/70">This article does not exist or has moved.</p>
-        <Link to="/blog" className="mt-8 inline-block font-semibold text-signal hover:underline">
-          Back to the blog
-        </Link>
-      </div>
-    </Shell>
   );
 }
 
