@@ -29,8 +29,10 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
         { property: "og:type", content: "article" },
+        { property: "og:url", content: `https://www.esignright.in/blog/${post.slug}` },
         { name: "twitter:card", content: "summary_large_image" },
       ],
+      links: [{ rel: "canonical", href: `https://www.esignright.in/blog/${post.slug}` }],
       scripts: [
         {
           type: "application/ld+json",

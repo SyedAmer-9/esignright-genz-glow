@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://esignright.in/sitemap.xml
+Sitemap: https://www.esignright.in/sitemap.xml

@@ -399,9 +399,11 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "eSignRight | Fast, Legal, and Secure E-Signatures for India" },
       { property: "og:description", content: "Secure, auditable e-signatures for modern businesses in India with complete proof, identity verification, and legal audit trails." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.esignright.in/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "canonical", href: "https://www.esignright.in/" },
       { rel: "preload", as: "image", href: videoThumbAsset.url, fetchPriority: "high" },
     ],
   }),
@@ -588,7 +590,7 @@ const features = [
   {
     icon: ClipboardCheck,
     title: "Comprehensive Activity Logs",
-    body: "Maintain total visibility. Track exactly who viewed, sent, or signed documents with detailed audit trails — perfect for teams sharing centralized accounts.",
+    body: "Maintain total visibility. Track exactly who viewed, sent, or signed documents with detailed audit trails, perfect for teams sharing centralized accounts.",
   },
   {
     icon: Fingerprint,
