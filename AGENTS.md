@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Shared site chrome (Nav, Footer, CTAs, URLs) lives in src/components/site/shared.tsx so landing and blog pages stay identical.
+- Blog content is static data in src/data/blog.ts; routes read it via getPost, no database.
