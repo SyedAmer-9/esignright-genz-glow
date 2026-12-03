@@ -22,7 +22,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Short answer: yes, for most business documents. Longer answer: it depends on the document and the method. Here is how the IT Act actually works.",
     category: "Legal",
-    date: "2026-12-04",
+    date: "2026-11-26",
     readMinutes: 5,
     related: [
       "digital-signature-vs-electronic-signature-india",
@@ -83,7 +83,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "'They clicked yes' is not evidence. Here is what a proper audit trail records, and why it matters when a signature is disputed.",
     category: "Product",
-    date: "2026-12-04",
+    date: "2026-11-12",
     readMinutes: 4,
     related: [
       "are-e-signatures-legally-valid-in-india",
@@ -139,7 +139,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Candidates go quiet, managers forget, and PDFs vanish into inboxes. A practical checklist for sending and tracking offer letters and onboarding paperwork.",
     category: "Use case",
-    date: "2026-12-04",
+    date: "2026-10-29",
     readMinutes: 4,
     related: [
       "what-a-good-e-signature-audit-trail-looks-like",
@@ -201,7 +201,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Three terms, one very common mix-up. Here is what each one means, how they differ, and which fits which document.",
     category: "Guide",
-    date: "2026-12-04",
+    date: "2026-10-14",
     readMinutes: 5,
     related: [
       "are-e-signatures-legally-valid-in-india",
@@ -257,7 +257,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "E-signatures cover most business paperwork, but a few document types still need paper, stamping or extra steps. Here is the checklist.",
     category: "Legal",
-    date: "2026-12-04",
+    date: "2026-10-01",
     readMinutes: 4,
     related: [
       "are-e-signatures-legally-valid-in-india",
@@ -328,7 +328,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Every pricing page looks friendly. These eight questions help you spot the differences that matter before you commit.",
     category: "Buyer's guide",
-    date: "2026-12-04",
+    date: "2026-09-16",
     readMinutes: 5,
     related: [
       "what-a-good-e-signature-audit-trail-looks-like",
