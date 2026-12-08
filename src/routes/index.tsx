@@ -46,6 +46,7 @@ const auditIllustrationAsset = { url: "/assets/audit-illustration.png" };
 const VIDEO_BUCKET = "videobucket";
 const VIDEO_PATH = "eSignRight_HandsON.mp4";
 const YOUTUBE_FALLBACK_URL = "https://youtube.com/";
+const SIGNED_URL_MAX_AGE_MS = 50 * 60 * 1000; // signed URL lives 60 min
 
 // ── Ambient SaaS background music (Web Audio API, no external files) ──
 
@@ -214,14 +215,45 @@ function useAmbientMusic() {
     };
   }, []);
 
+  const musicOnRef = useRef(true);
+  const MUSIC_LEVEL = 0.18;
+
+  const rampMusic = useCallback((target: number, seconds = 0.4) => {
+    const nodes = nodesRef.current;
+    if (!nodes) return;
+    const now = nodes.ctx.currentTime;
+    const g = nodes.musicGain.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(target, now + seconds);
+  }, []);
+
+  // Must be called synchronously inside the click handler, before any await,
+  // so the browser treats the AudioContext as user-activated.
   const startMusic = useCallback(() => {
-    if (nodesRef.current) return;
-    try {
-      nodesRef.current = buildGraph();
-    } catch {
-      // AudioContext not available (SSR or unsupported)
+    if (!nodesRef.current) {
+      try {
+        nodesRef.current = buildGraph();
+      } catch {
+        // AudioContext not available (SSR or unsupported)
+        return;
+      }
     }
+    const nodes = nodesRef.current;
+    if (nodes.ctx.state === "suspended") {
+      nodes.ctx.resume().catch((err) => console.warn("Background music could not start", err));
+    }
+    nodes.musicGain.gain.value = musicOnRef.current ? MUSIC_LEVEL : 0;
   }, [buildGraph]);
+
+  const pauseMusic = useCallback(() => rampMusic(0), [rampMusic]);
+
+  const resumeMusic = useCallback(() => {
+    const nodes = nodesRef.current;
+    if (!nodes) return;
+    if (nodes.ctx.state === "suspended") nodes.ctx.resume().catch(() => {});
+    rampMusic(musicOnRef.current ? MUSIC_LEVEL : 0);
+  }, [rampMusic]);
 
   const stopMusic = useCallback(() => {
     const nodes = nodesRef.current;
@@ -236,21 +268,11 @@ function useAmbientMusic() {
   }, []);
 
   const toggleMusic = useCallback(() => {
-    setMusicOn((prev) => {
-      const next = !prev;
-      const nodes = nodesRef.current;
-      if (nodes) {
-        const now = nodes.ctx.currentTime;
-        nodes.musicGain.gain.cancelScheduledValues(now);
-        nodes.musicGain.gain.setValueAtTime(nodes.musicGain.gain.value, now);
-        nodes.musicGain.gain.linearRampToValueAtTime(
-          next ? 0.18 : 0,
-          now + 0.3,
-        );
-      }
-      return next;
-    });
-  }, []);
+    const next = !musicOnRef.current;
+    musicOnRef.current = next;
+    setMusicOn(next);
+    rampMusic(next ? MUSIC_LEVEL : 0, 0.3);
+  }, [rampMusic]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -259,46 +281,73 @@ function useAmbientMusic() {
     };
   }, [stopMusic]);
 
-  return { musicOn, toggleMusic, startMusic, stopMusic };
+  return { musicOn, toggleMusic, startMusic, stopMusic, pauseMusic, resumeMusic };
 }
 
 function HeroVideo() {
   const [playing, setPlaying] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
+  const urlCreatedAt = useRef(0);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { musicOn, toggleMusic, startMusic, stopMusic } = useAmbientMusic();
+  const { musicOn, toggleMusic, startMusic, stopMusic, pauseMusic, resumeMusic } =
+    useAmbientMusic();
+
+  function tryPlay(video: HTMLVideoElement | null) {
+    if (!video) return;
+    video.play().catch((err) => {
+      // Strict browsers may refuse; native controls stay visible so the visitor can press play.
+      console.warn("Video playback was blocked or failed", err);
+      pauseMusic();
+    });
+  }
 
   async function handlePlay() {
     if (loading) return;
-    if (!url) {
-      setLoading(true);
+    // Audio first, synchronously, while we still hold the click's user activation.
+    startMusic();
+    setLoadError(false);
+    const fresh = url && Date.now() - urlCreatedAt.current < SIGNED_URL_MAX_AGE_MS;
+    if (fresh) {
+      setPlaying(true);
+      tryPlay(videoRef.current);
+      return;
+    }
+    setLoading(true);
+    let signedUrl: string | null = null;
+    try {
       const { data, error } = await supabase.storage
         .from(VIDEO_BUCKET)
         .createSignedUrl(VIDEO_PATH, 60 * 60);
+      if (error) throw error;
+      signedUrl = data?.signedUrl ?? null;
+      if (!signedUrl) throw new Error("No signed URL returned");
+    } catch (err) {
+      console.warn("Could not load the walkthrough video", err);
+    } finally {
       setLoading(false);
-      if (error || !data?.signedUrl) return;
-      setUrl(data.signedUrl);
     }
+    if (!signedUrl) {
+      stopMusic();
+      setLoadError(true);
+      return;
+    }
+    urlCreatedAt.current = Date.now();
+    const video = videoRef.current;
+    if (video) {
+      // Set the source directly and play in the same task to stay close to the click.
+      video.src = signedUrl;
+    }
+    setUrl(signedUrl);
     setPlaying(true);
-    // Start ambient music with the video
-    startMusic();
+    tryPlay(video);
   }
 
   function handleVideoEnded() {
     setPlaying(false);
     stopMusic();
   }
-
-  function handleVideoPause() {
-    // Only stop music if the user actually reached the end; allow manual pause to keep music
-  }
-
-  useEffect(() => {
-    if (playing && url && videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
-  }, [playing, url]);
 
   return (
     <div className="mx-auto mt-16 max-w-5xl">
@@ -320,20 +369,18 @@ function HeroVideo() {
           }`}
         />
 
-        {url && (
-          <video
-            ref={videoRef}
-            src={url}
-            controls
-            playsInline
-            preload="none"
-            onEnded={handleVideoEnded}
-            onPause={handleVideoPause}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
-              playing ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-          />
-        )}
+        <video
+          ref={videoRef}
+          controls={!!url}
+          playsInline
+          preload="none"
+          onEnded={handleVideoEnded}
+          onPause={pauseMusic}
+          onPlay={resumeMusic}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+            playing && url ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        />
 
         {!playing && (
           <div className="absolute inset-0 grid place-items-center">
@@ -371,6 +418,20 @@ function HeroVideo() {
           </button>
         )}
       </div>
+
+      {loadError && (
+        <p role="alert" className="mt-3 text-center text-xs text-muted-foreground">
+          We couldn't load the video right now.{" "}
+          <a
+            href={YOUTUBE_FALLBACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-signal underline-offset-4 hover:underline"
+          >
+            Watch it on YouTube instead.
+          </a>
+        </p>
+      )}
 
       <div className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground">
         <span>Video not loading?</span>
