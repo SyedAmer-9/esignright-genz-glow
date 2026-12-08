@@ -45,7 +45,7 @@ const auditIllustrationAsset = { url: "/assets/audit-illustration.png" };
 
 const VIDEO_BUCKET = "videobucket";
 const VIDEO_PATH = "eSignRight_HandsON.mp4";
-const YOUTUBE_FALLBACK_URL = "https://youtube.com/";
+const YOUTUBE_FALLBACK_URL = "https://youtu.be/-n5Pt3JggcY";
 const SIGNED_URL_MAX_AGE_MS = 50 * 60 * 1000; // signed URL lives 60 min
 
 // ── Ambient SaaS background music (Web Audio API, no external files) ──
